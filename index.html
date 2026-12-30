@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>BOYNEXTDOOR 歌词小票机</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=Noto+Sans+KR:wght@500;600;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --ink:#0d2b52; --blue:#1478d6; --blue-deep:#0b4f9e; --baby:#9fd3ff;
+    --paper:#eef7ff; --bg:#bfe3fc;
+    --display:"Fredoka","Nunito","Noto Sans SC",sans-serif;
+    --round:"Nunito","Fredoka","Noto Sans SC",sans-serif;
+    --mono:"IBM Plex Mono","Noto Sans KR","Noto Sans SC",monospace;
+    --sc:"Noto Sans SC",system-ui,sans-serif;
+  }
+  html,body{ margin:0; }
+  body{
+    background:
+      radial-gradient(ellipse 46% 13% at 16% 6%, rgba(255,255,255,.75), transparent 70%),
+      radial-gradient(ellipse 38% 11% at 84% 14%, rgba(255,255,255,.6), transparent 70%),
+      radial-gradient(ellipse 52% 14% at 78% 96%, rgba(255,255,255,.55), transparent 70%),
+      linear-gradient(180deg,#7cc4f5 0%,#a8dcfb 34%,#d6efff 72%,#eaf6ff 100%);
+    color:var(--ink);
+    font-family:var(--round);
+    min-height:100dvh;
+    padding:30px 18px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:flex; flex-direction:column; align-items:center;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.32;
+    background-image:radial-gradient(rgba(255,255,255,.65) 1px, transparent 1.4px);
+    background-size:22px 22px;
+    mask-image:linear-gradient(to bottom, black, transparent 55%);
+    -webkit-mask-image:linear-gradient(to bottom, black, transparent 55%);
+  }
+  main{ width:min(430px,100%); position:relative; z-index:1; }
+
+  header{ text-align:center; margin-bottom:6px; }
+  .bnd-badge{ display:block; margin:0 auto; }
+  .badge-header{ width:74px; height:74px; margin-bottom:16px; }
+  .badge-receipt{ width:52px; height:52px; margin-bottom:10px; }
+  h1{
+    margin:0; font-family:var(--display); font-weight:600;
+    font-size:clamp(44px,12.5vw,64px); line-height:1.04; letter-spacing:.01em;
+    text-transform:uppercase;
+  }
+  h1 .accent{ color:var(--blue); }
+  .sub{
+    margin-top:14px; font-family:var(--display); font-weight:600;
+    letter-spacing:.3em; text-indent:.3em; font-size:15px;
+  }
+  .sub::before,.sub::after{ content:"•"; color:var(--blue); margin:0 12px; letter-spacing:0; }
+  .hint{
+    text-align:center; font-family:var(--sc); font-weight:700; font-size:13.5px; color:#2c5a86;
+    margin:14px 0 22px;
+  }
+
+  /* ---------- receipt feed area ---------- */
+  .feed{
+    height:0; overflow:hidden; position:relative;
+    transition:height .5s ease;
+    display:flex; justify-content:center; align-items:flex-end;
+  }
+  .feed.open{ height:556px; }
+  .receipt{
+    width:min(324px,87vw); flex:none;
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 27px, rgba(13,43,82,.06) 27px 28px),
+      linear-gradient(180deg,#ffffff,var(--paper) 30%,#d9edff);
+    border-radius:14px 14px 4px 4px;
+    box-shadow:0 -6px 24px rgba(11,79,158,.28), inset 0 0 0 1px rgba(20,120,214,.16);
+    padding:20px 22px 16px;
+    font-family:var(--mono);
+    transform:translateY(104%) rotate(-.6deg);
+    will-change:transform;
+  }
+  .receipt.printing{ animation:feed 1.5s cubic-bezier(.25,.7,.3,1) forwards; }
+  .receipt.retract{ animation:retract .38s ease-in forwards; }
+  @keyframes feed{
+    0%{ transform:translateY(104%) rotate(-.6deg); }
+    18%{ transform:translateY(78%) rotate(-.4deg); }
+    30%{ transform:translateY(76%) rotate(-.4deg); }
+    52%{ transform:translateY(44%) rotate(-.2deg); }
+    64%{ transform:translateY(42%) rotate(-.2deg); }
+    86%{ transform:translateY(6%) rotate(.15deg); }
+    100%{ transform:translateY(0) rotate(-.5deg); }
+  }
+  @keyframes retract{ to{ transform:translateY(104%) rotate(-.6deg); } }
+  @media (prefers-reduced-motion: reduce){
+    .receipt.printing,.receipt.retract{ animation-duration:.01s; }
+    .feed{ transition:none; }
+  }
+  .r-brand{
+    text-align:center; font-family:var(--display); font-weight:600;
+    font-size:15px; letter-spacing:.24em; text-indent:.24em; margin:0 0 12px;
+  }
+  .r-meta{
+    display:flex; justify-content:space-between; gap:10px;
+    font-size:12.5px; font-weight:500; color:#3d648c;
+  }
+  .r-meta .right{ text-align:right; }
+  .r-dash{ border-top:2px dashed rgba(13,43,82,.35); margin:12px 0; }
+  .r-lyric{
+    min-height:148px; display:flex; flex-direction:column; justify-content:center;
+    text-align:center; gap:10px; padding:6px 2px;
+  }
+  .r-lyric p{
+    margin:0; font-size:18.5px; line-height:1.62; font-weight:600; word-break:keep-all;
+  }
+  .r-foot{
+    display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+    font-size:13.5px; margin-top:5px;
+  }
+  .r-foot .label{ color:#5b7fa3; white-space:nowrap; }
+  .r-foot .title{ font-weight:700; text-align:right; word-break:keep-all; }
+  .barcode{
+    height:34px; margin:14px 6px 6px;
+    background:repeating-linear-gradient(to right,
+      var(--ink) 0 2px, transparent 2px 5px,
+      var(--ink) 5px 9px, transparent 9px 11px,
+      var(--ink) 11px 12px, transparent 12px 16px,
+      var(--ink) 16px 19px, transparent 19px 21px,
+      var(--ink) 21px 22px, transparent 22px 27px);
+    opacity:.85;
+  }
+  .r-slogan{ text-align:center; font-family:var(--display); font-weight:600; font-size:13.5px;
+    letter-spacing:.14em; text-indent:.14em; margin-top:8px; }
+  .r-credit{
+    text-align:center; font-family:var(--round); font-weight:800; font-size:12.5px;
+    letter-spacing:.04em; color:#5b7fa3; margin-top:6px;
+  }
+  .r-credit .heart{ color:var(--blue); }
+
+  /* ---------- printer ---------- */
+  .printer{
+    position:relative; z-index:2; margin-top:-6px;
+    background:linear-gradient(180deg,#1d5fae,#0d3a73 55%,#144a8a);
+    border-radius:30px;
+    padding:26px 24px 0;
+    overflow:hidden;
+    box-shadow:0 24px 44px rgba(11,79,158,.42), inset 0 1px 0 rgba(255,255,255,.28);
+    color:#fff;
+  }
+  .slot{
+    position:absolute; top:-7px; left:50%; transform:translateX(-50%);
+    width:min(340px,90%); height:16px; border-radius:9px;
+    background:#06264d;
+    box-shadow:inset 0 3px 7px rgba(2,24,51,.95), 0 1px 0 rgba(255,255,255,.22);
+  }
+  .slot::after{
+    content:""; position:absolute; inset:5px 14px; border-radius:5px;
+    background:linear-gradient(180deg,#041c3a,#1a4f86);
+  }
+  .p-top{
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+    margin-top:8px;
+  }
+  .p-label{ font-family:var(--display); font-weight:600; font-size:20px; letter-spacing:.04em; }
+  .p-label .blue{ color:#9fd3ff; }
+  .status{
+    display:flex; align-items:center; gap:7px;
+    font-family:var(--round); font-size:11.5px; font-weight:800; letter-spacing:.08em;
+    background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.26);
+    padding:6px 11px; border-radius:999px; white-space:nowrap;
+  }
+  .dot{ width:8px; height:8px; border-radius:50%; background:#3ddc74; box-shadow:0 0 8px #3ddc74; }
+  .status.busy .dot{ background:#9fd3ff; box-shadow:0 0 8px #9fd3ff; animation:blink .45s steps(2) infinite; }
+  @keyframes blink{ 50%{ opacity:.25; } }
+  .p-deco{ display:flex; gap:8px; margin:18px 2px 16px; align-items:center; }
+  .p-deco i{ display:block; height:8px; border-radius:4px; background:rgba(255,255,255,.3); }
+  .p-deco i:nth-child(1){ width:52px; } .p-deco i:nth-child(2){ width:26px; background:#7cc4ff; }
+  .p-deco i:nth-child(3){ width:14px; }
+  .p-deco span{
+    margin-left:auto; font-family:var(--round); font-weight:800; font-size:11px;
+    color:rgba(255,255,255,.78); letter-spacing:.06em; white-space:nowrap;
+  }
+
+  /* six little doors, one per member */
+  .doors{ display:flex; justify-content:center; gap:10px; margin:2px 0 4px; }
+  .door{ text-align:center; }
+  .door .leaf{
+    width:26px; height:38px; margin:0 auto; position:relative;
+    border:2px solid #9fd3ff; border-radius:13px 13px 3px 3px;
+    background:rgba(124,196,255,.38);
+  }
+  .door .leaf::after{
+    content:""; position:absolute; right:4px; top:55%;
+    width:4px; height:4px; border-radius:50%; background:#dff1ff;
+  }
+  .door .name{
+    display:block; margin-top:5px; font-family:"Noto Sans KR",sans-serif;
+    font-size:10.5px; font-weight:700; color:#cfeaff; letter-spacing:.05em;
+  }
+
+  .slogan{ text-align:center; font-family:var(--display); font-weight:600; font-size:14px;
+    letter-spacing:.2em; text-indent:.2em; color:#fff; margin:14px 0 2px; }
+  .slogan .blue{ color:#9fd3ff; }
+  .checker{ height:14px; margin:24px -24px 0;
+    background:repeating-conic-gradient(#ffffff 0% 25%, #1478d6 0% 50%) 0 0/28px 28px;
+    opacity:.92; }
+
+  button{ font-family:var(--display); font-weight:600; cursor:pointer; border:0; min-height:44px; }
+  button:focus-visible{ outline:3px solid var(--blue); outline-offset:3px; }
+  .draw-btn{
+    margin-top:16px; width:100%; padding:16px; border-radius:999px;
+    background:var(--blue); color:#fff;
+    font-size:27px; letter-spacing:.24em; text-indent:.24em;
+    box-shadow:0 8px 0 var(--blue-deep), 0 16px 26px rgba(20,120,214,.42);
+    transition:transform .08s ease, box-shadow .08s ease, opacity .2s;
+  }
+  .draw-btn:active:not(:disabled){ transform:translateY(6px); box-shadow:0 2px 0 var(--blue-deep); }
+  .draw-btn:disabled{ opacity:.55; cursor:wait; }
+
+  .actions{ display:none; gap:12px; margin-top:20px; }
+  .actions.show{ display:flex; }
+  .actions button{
+    flex:1; padding:14px 10px; border-radius:999px; font-size:16.5px; letter-spacing:.08em;
+  }
+  .save-btn{ background:var(--ink); color:#fff; box-shadow:0 6px 0 #07203f; }
+  .save-btn:active{ transform:translateY(4px); box-shadow:0 2px 0 #07203f; }
+  .again-btn{
+    background:#fff; color:var(--ink);
+    box-shadow:inset 0 0 0 2.5px var(--ink), 0 6px 0 rgba(13,43,82,.85);
+  }
+  .again-btn:active{ transform:translateY(4px); box-shadow:inset 0 0 0 2.5px var(--ink), 0 2px 0 rgba(13,43,82,.85); }
+  .actions button:disabled{ opacity:.5; cursor:wait; }
+
+  .count{
+    text-align:center; font-family:var(--sc); font-weight:700; font-size:13px; color:#2c5a86;
+    margin:18px 0 6px; min-height:16px;
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bnd-badge" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="50" fill="#0d3a73"/>
+    <path d="M36 78 V38 a14 14 0 0 1 28 0 V78" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="58" cy="58" r="4" fill="#7cc4ff"/>
+  </symbol>
+</svg>
+<main>
+  <header>
+    <svg class="bnd-badge badge-header" viewBox="0 0 100 100" aria-hidden="true"><use href="#bnd-badge"/></svg>
+    <h1>Draw Your<br /><span class="accent">Lyrics</span></h1>
+    <div class="sub">BOYNEXTDOOR</div>
+    <p class="hint">按 DRAW，抽一张属于你的歌词小票</p>
+  </header>
+
+  <div class="feed" id="feed" aria-live="polite">
+    <article class="receipt" id="receipt" aria-label="歌词小票">
+      <svg class="bnd-badge badge-receipt" viewBox="0 0 100 100" aria-hidden="true"><use href="#bnd-badge"/></svg>
+      <div class="r-brand">BOYNEXTDOOR</div>
+      <div class="r-meta">
+        <span id="rDate">—</span>
+        <span class="right"><span id="rTime">—</span><br /><span id="rOrder">#0000</span></span>
+      </div>
+      <div class="r-dash"></div>
+      <div class="r-lyric" id="rLyric"></div>
+      <div class="r-dash"></div>
+      <div class="r-foot">
+        <span class="label">곡 제목</span>
+        <span class="title" id="rTitle">—</span>
+      </div>
+      <div class="r-foot">
+        <span class="label">앨범</span>
+        <span class="title" id="rAlbum">—</span>
+      </div>
+      <div class="barcode" aria-hidden="true"></div>
+      <div class="r-slogan">WHO'S THERE? BOYNEXTDOOR!</div>
+      <div class="r-credit">for ONEDOOR <span class="heart">♥</span></div>
+    </article>
+  </div>
+
+  <section class="printer" aria-label="歌词小票机">
+    <div class="slot" aria-hidden="true"></div>
+    <div class="p-top">
+      <div class="p-label">ONEDOOR <span class="blue">PRINT</span></div>
+      <div class="status" id="status"><span class="dot"></span><span id="statusText">READY</span></div>
+    </div>
+    <div class="p-deco" aria-hidden="true"><i></i><i></i><i></i><span id="songsLoaded">SONGS LOADED</span></div>
+    <div class="doors" role="img" aria-label="성호、리우、재현、태산、이한、운학，六扇小门">
+      <div class="door"><div class="leaf"></div><span class="name">성호</span></div>
+      <div class="door"><div class="leaf"></div><span class="name">리우</span></div>
+      <div class="door"><div class="leaf"></div><span class="name">재현</span></div>
+      <div class="door"><div class="leaf"></div><span class="name">태산</span></div>
+      <div class="door"><div class="leaf"></div><span class="name">이한</span></div>
+      <div class="door"><div class="leaf"></div><span class="name">운학</span></div>
+    </div>
+    <div class="slogan">KNOCK, KNOCK! <span class="blue">WHO'S THERE?</span></div>
+    <button class="draw-btn" id="drawBtn" type="button">DRAW</button>
+    <div class="checker" aria-hidden="true"></div>
+  </section>
+
+  <div class="actions" id="actions">
+    <button class="save-btn" id="saveBtn" type="button">SAVE IMAGE</button>
+    <button class="again-btn" id="againBtn" type="button">DRAW AGAIN</button>
+  </div>
+
+  <p class="count" id="count"></p>
+</main>
+
+<script>
+/* BOYNEXTDOOR discography in release order (Korean albums, Japanese
+   originals, OST / special singles). Each entry: title, album and a
+   short iconic hook of 1-3 lines. */
+var SONGS = [
+  /* WHO! / WHY.. (2023) */
+  { title:"돌아버리겠다 (But I Like You)", album:"WHO!", lines:["돌아버리겠다, but I like you","못마땅해 네 눈, 코, 입, 또 말장난까지","좋아, 나만"] },
+  { title:"One and Only", album:"WHO!", lines:["Listen, I'm the one and only","One and only, 나머지는 없지 별 볼일"] },
+  { title:"Serenade", album:"WHO!", lines:["I love you, baby, baby, baby","외쳐대느라 내 진심을 동네방네 다 알아","My first serenade"] },
+  { title:"Crying", album:"WHY..", lines:["I'm crying, oh, I","I'm crying like a baby","Nobody knows"] },
+  { title:"뭣 같아 (But Sometimes)", album:"WHY..", lines:["나만 바보였지, 다 뭣 같아","꺼져버려 제발","But sometimes, 네가 보고 싶다"] },
+  { title:"ABCDLOVE", album:"WHY..", lines:["A-B-C-D-L-O-V-E라더니","되돌려줘 내 A-B-C-D-L-O-V-E"] },
+  /* Fadeaway — Garbage Time OST (2023) */
+  { title:"Fadeaway", album:"가비지타임 OST", lines:["던져 봐, Fadeaway","숨을 고른 후에 한 발짝 뒤로","가벼이 점프해"] },
+  /* HOW? (2024) */
+  { title:"OUR", album:"HOW?", lines:["같은 곳 나란히 걷고 있는 너와 나","태연한 척 웃지만 여전히 떨려 난","O-U-R, O-U-R, O-U-R"] },
+  { title:"Amnesia", album:"HOW?", lines:["매일같이 반복되네","Think I have amnesia, amnesia","지겹지도 않게 다퉈"] },
+  { title:"So let's go see the stars", album:"HOW?", lines:["하늘에 별이 많길래","잠깐 같이 걷고 싶었어","So let's go see the stars right now"] },
+  { title:"Earth, Wind & Fire", album:"HOW?", lines:["You're my Earth, Wind & Fire","왜 넌 갈팡질팡 날 헛갈려 해","Baby boo, my sweetie darling"] },
+  { title:"l i f e i s c o o l", album:"HOW?", lines:["Singing, laughing, life is cool","Singing, laughing, life is short","This is not a love song"] },
+  { title:"Dear. My Darling", album:"HOW?", lines:["My dear darling, 이 글이 너에게 읽힐 쯤엔","You're not darling anymore","Please be happy, please be joyful"] },
+  /* AND, (2024, Japanese) */
+  { title:"GOOD DAY", album:"AND,", lines:["新しい朝に hello","毎日新しい自分と出会い","毎日が good day"] },
+  /* Lucky Charm — Miss Night and Day OST (2024) */
+  { title:"Lucky Charm", album:"낮과 밤이 다른 그녀 OST", lines:["점점 다가와, 움켜잡아","Your lucky charm","Feel high, dream high, baby"] },
+  /* 19.99 (2024) */
+  { title:"부모님 관람불가 (Dangerous)", album:"19.99", lines:["Watch out, we pop out","Let's fill up some dopamine","Please don't tell my mom and daddy"] },
+  { title:"돌멩이 (Gonna Be A Rock)", album:"19.99", lines:["Oh, I'm gonna be a rock","And break your window now","Don't leave me"] },
+  { title:"Nice Guy", album:"19.99", lines:["나를 소개할게, nice guy","Nice guy, fresh guy, 맞지 right?"] },
+  { title:"스물 (20)", album:"19.99", lines:["My youth is free, 어쩌라구요","Ugly twenty, 싸가지 twenty","Glory twenty"] },
+  { title:"Call Me", album:"19.99", lines:["Please call me, call me, call me","손잡고 같이 가자, my love"] },
+  /* 오늘만 I LOVE YOU (2025 single) */
+  { title:"오늘만 I LOVE YOU", album:"오늘만 I LOVE YOU", lines:["오늘만 I love you, 愛してる","사랑해라 말하고","말하고 후회하면 좀 괜찮을까"] },
+  /* Never Loved This Way Before — Odd Girl Out OST (2025) */
+  { title:"이렇게 좋아해 본 적이 없어요", album:"소녀의 세계 OST", lines:["이렇게 좋아해 본 적이 없어요","눈만 뜨면 그대가 참 보고 싶어요"] },
+  /* No Genre (2025) */
+  { title:"123-78", album:"No Genre", lines:["One, two, three, seven, eight","My baby Georgia, baby Georgia","Can't take my eyes off you"] },
+  { title:"Step By Step", album:"No Genre", lines:["Step by step, 떠나지 마 이 여름아","부서져도 좋을 기억을 줘"] },
+  { title:"장난쳐? (Is That True?)", album:"No Genre", lines:["I know I messed up what we had","예고도 없이 장난쳐?","나 없이도 good day, 장난쳐?"] },
+  { title:"Next Mistake", album:"No Genre", lines:["Sorry, babe","아무래도 you might be","My next mistake"] },
+  { title:"I Feel Good", album:"No Genre", lines:["I feel good, I, I feel good","Beat drop, head nod, act like a rockstar"] },
+  /* BOYLIFE (2025, Japanese) */
+  { title:"Count To Love", album:"BOYLIFE", lines:["1回の喧嘩 2週ひっぱるから","もう3回は耐えたのに","僕の愛情はなんなんだ"] },
+  /* The Action (2025) */
+  { title:"Live In Paris", album:"The Action", lines:["I live in P-A-R-I-S","Tick-tack, tick-tack","내 시계는 비행 없이 Parisian"] },
+  { title:"Hollywood Action", album:"The Action", lines:["It's take number six, ready, camera","Everybody, Hollywood action","Let's get money, let's get famous"] },
+  { title:"JAM!", album:"The Action", lines:["Spin the bottle, okay, next time is you, you","Jam, replay that, jam, get lazy","Jam, he slayed it"] },
+  { title:"Bathroom", album:"The Action", lines:["I think I left my mind in your bathroom","My friend, I threw all my coins into the Trevi"] },
+  { title:"있잖아 (As Time Goes By)", album:"The Action", lines:["있잖아 말이야","괜찮지 않은 얘기를 하려 해","벌써 난 너를 사랑하지 않아"] },
+  /* Ruin My Life — OST (2025) */
+  { title:"Ruin My Life", album:"OST", lines:["You know that I","I think you ruined my life, yeah","And hold me, and saved me"] },
+  /* SAY CHEESE! (2025 special single) */
+  { title:"SAY CHEESE!", album:"SAY CHEESE!", lines:["Oh oh! SAY CHEESE!","You're my best buddy","ドタバタに仲良し"] },
+  /* No Doubt — Perfect Crown OST (2026) */
+  { title:"No Doubt", album:"21세기 대군부인 OST", lines:["한참을 고민해 봐도 망설이게 돼","Nobody, nobody can tell me how to"] },
+  /* HOME (2026) */
+  { title:"06070", album:"HOME", lines:["06070, have you ever seen my wonder?","홀로 서서 버텼기에 여섯 명이 됐잖아"] },
+  { title:"VIRAL", album:"HOME", lines:["Girl, it must go viral","내 모습이 닿을 때까지","너 없는 나는 아파 virus"] },
+  { title:"똑똑똑 (ddok ddok ddok)", album:"HOME", lines:["똑똑똑, BND coming at your door","똑똑똑, one, two, three, we about to blow"] },
+  { title:"ADIOS!", album:"HOME", lines:["처량해지네, 이제는 adiós","망가진 오늘마저, adiós, adiós"] },
+  { title:"Upside Down", album:"HOME", lines:["I need things upside down","돌려봐, 뒤집은 청바지도 입고","Spin the world, upside down"] },
+  { title:"DIVE", album:"HOME", lines:["난 한 번에 dive into you","물보라가 쳐 만든 파도에 또","널 유영해, dive, I could die"] },
+  { title:"기억해줘요 (Forever You)", album:"HOME", lines:["많은 시간들이 지나가","아이가 어른이 되고","나를 기억해줘요"] },
+  { title:"I Wonder", album:"HOME", lines:["왜 가장 서투른 때 내가","왜 가장 완벽한 널 만나","I wonder, wonder if"] },
+  /* Boom Boom Boom (2026, Japanese single) */
+  { title:"Boom Boom Boom", album:"Boom Boom Boom", lines:["Boom, boom, boom","今を駆け抜けろよ action","エンドロールは終わりじゃない"] },
+  /* HOME: DELUXE (2026) */
+  { title:"ANIMAL", album:"HOME: DELUXE", lines:["Move like animal","Animal, animal, animal","가자 like animal"] },
+  { title:"CLICHE", album:"HOME: DELUXE", lines:["뭐야? Very cliché, I fell for you","Oh, what did you do to me?"] },
+  { title:"400 Years", album:"HOME: DELUXE", lines:["이 우주에서 가장 따뜻한 나날들","사백 년만 함께해 우리","I love you"] },
+  /* Fly Away (2026) */
+  { title:"Fly Away", album:"Fly Away", lines:["더 높이 fly, fly, fly away","푸른 하늘 너머 sky away","영원히 fly away"] }
+];
+
+var feed = document.getElementById('feed');
+var receipt = document.getElementById('receipt');
+var drawBtn = document.getElementById('drawBtn');
+var againBtn = document.getElementById('againBtn');
+var saveBtn = document.getElementById('saveBtn');
+var actions = document.getElementById('actions');
+var statusEl = document.getElementById('status');
+var statusText = document.getElementById('statusText');
+var countEl = document.getElementById('count');
+
+document.getElementById('songsLoaded').textContent = SONGS.length + ' SONGS LOADED';
+countEl.textContent = '机器里有 ' + SONGS.length + ' 首歌，按 DRAW 开始抽';
+
+var lastIndex = -1;
+var orderNo = 100 + Math.floor(Math.random() * 800);
+var drawn = 0;
+var current = null;
+var busy = false;
+var audioCtx = null;
+
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+function printerSound(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    var t = audioCtx.currentTime;
+    for(var i = 0; i < 5; i++){
+      var start = t + i * 0.27;
+      var dur = 0.16;
+      var buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+      var data = buffer.getChannelData(0);
+      for(var j = 0; j < data.length; j++) data[j] = (Math.random() * 2 - 1) * 0.5;
+      var src = audioCtx.createBufferSource(); src.buffer = buffer;
+      var filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass'; filter.frequency.value = 2600; filter.Q.value = 0.7;
+      var gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      src.start(start);
+    }
+  }catch(e){ /* sound is a bonus, never block the draw */ }
+}
+
+function pickSong(){
+  var i;
+  do { i = Math.floor(Math.random() * SONGS.length); } while (SONGS.length > 1 && i === lastIndex);
+  lastIndex = i;
+  return SONGS[i];
+}
+
+function fillReceipt(song){
+  var now = new Date();
+  orderNo += 1;
+  current = {
+    song: song,
+    date: now.getFullYear() + '.' + pad(now.getMonth() + 1) + '.' + pad(now.getDate()),
+    time: pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()),
+    order: '#' + String(orderNo).padStart(4, '0')
+  };
+  document.getElementById('rDate').textContent = current.date;
+  document.getElementById('rTime').textContent = current.time;
+  document.getElementById('rOrder').textContent = current.order;
+  document.getElementById('rTitle').textContent = song.title;
+  document.getElementById('rAlbum').textContent = song.album;
+  var box = document.getElementById('rLyric');
+  box.innerHTML = '';
+  song.lines.forEach(function(line){
+    var p = document.createElement('p');
+    p.textContent = line;
+    box.appendChild(p);
+  });
+}
+
+function setBusy(on){
+  busy = on;
+  drawBtn.disabled = on;
+  againBtn.disabled = on;
+  saveBtn.disabled = on;
+  statusEl.classList.toggle('busy', on);
+  statusText.textContent = on ? 'PRINTING' : 'READY';
+}
+
+function printReceipt(){
+  var song = pickSong();
+  fillReceipt(song);
+  feed.classList.add('open');
+  receipt.classList.remove('retract', 'printing');
+  void receipt.offsetWidth;
+  receipt.classList.add('printing');
+  printerSound();
+  setTimeout(function(){
+    setBusy(false);
+    actions.classList.add('show');
+    drawn += 1;
+    countEl.textContent = '已抽 ' + drawn + ' 张 · 机器里有 ' + SONGS.length + ' 首歌';
+  }, 1550);
+}
+
+function draw(){
+  if(busy) return;
+  setBusy(true);
+  if(current){
+    receipt.classList.remove('printing');
+    void receipt.offsetWidth;
+    receipt.classList.add('retract');
+    setTimeout(printReceipt, 400);
+  } else {
+    printReceipt();
+  }
+}
+
+drawBtn.addEventListener('click', draw);
+againBtn.addEventListener('click', draw);
+
+/* ---------- SAVE IMAGE: redraw the receipt on canvas ---------- */
+function wrapText(ctx, text, maxWidth){
+  var words = text.split(' ');
+  var lines = [], line = '';
+  words.forEach(function(w){
+    var test = line ? line + ' ' + w : w;
+    if(ctx.measureText(test).width > maxWidth && line){ lines.push(line); line = w; }
+    else line = test;
+  });
+  if(line) lines.push(line);
+  return lines;
+}
+
+function drawBadge(ctx, cx, top, diameter){
+  var r = diameter / 2, cy = top + r;
+  ctx.fillStyle = '#0d3a73';
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  var s = diameter / 100;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 6 * s; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - 14 * s, cy + 28 * s);
+  ctx.lineTo(cx - 14 * s, cy - 12 * s);
+  ctx.arc(cx, cy - 12 * s, 14 * s, Math.PI, 0);
+  ctx.lineTo(cx + 14 * s, cy + 28 * s);
+  ctx.stroke();
+  ctx.fillStyle = '#7cc4ff';
+  ctx.beginPath(); ctx.arc(cx + 8 * s, cy + 8 * s, 4 * s, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawCanvas(){
+  var W = 900, H = 1460;
+  var canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext('2d');
+  var ink = '#0d2b52', blue = '#1478d6';
+
+  var sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#7cc4f5'); sky.addColorStop(.45, '#a8dcfb'); sky.addColorStop(1, '#eaf6ff');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+  var x = 110, w = W - 220, y = 70, h = H - 140;
+  ctx.save();
+  ctx.shadowColor = 'rgba(11,79,158,.35)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 16;
+  ctx.fillStyle = '#eef7ff';
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 30); ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 30); ctx.clip();
+  ctx.fillStyle = 'rgba(13,43,82,.05)';
+  for(var ly = y + 60; ly < y + h; ly += 62) ctx.fillRect(x, ly, w, 2);
+  ctx.restore();
+
+  var cx = W / 2, cy = y + 52;
+  drawBadge(ctx, cx, cy, 132);
+  cy += 132 + 58;
+
+  ctx.fillStyle = ink; ctx.textAlign = 'center';
+  ctx.font = '600 36px Fredoka, "Noto Sans KR", sans-serif';
+  try{ ctx.letterSpacing = '10px'; }catch(e){}
+  ctx.fillText('BOYNEXTDOOR', cx, cy);
+  try{ ctx.letterSpacing = '0px'; }catch(e){}
+  cy += 56;
+
+  ctx.font = '500 29px "IBM Plex Mono", "Noto Sans KR", monospace';
+  ctx.fillStyle = '#3d648c';
+  ctx.textAlign = 'left';  ctx.fillText(current.date, x + 52, cy);
+  ctx.textAlign = 'right'; ctx.fillText(current.time, x + w - 52, cy);
+  cy += 40;
+  ctx.fillText(current.order, x + w - 52, cy);
+  cy += 34;
+
+  function dashed(yy){
+    ctx.strokeStyle = 'rgba(13,43,82,.4)'; ctx.lineWidth = 3;
+    ctx.setLineDash([10, 9]);
+    ctx.beginPath(); ctx.moveTo(x + 52, yy); ctx.lineTo(x + w - 52, yy); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  dashed(cy); cy += 30;
+
+  /* lyric block, vertically centred in a fixed area */
+  ctx.font = '600 43px "IBM Plex Mono", "Noto Sans KR", "Noto Sans SC", monospace';
+  ctx.fillStyle = ink; ctx.textAlign = 'center';
+  var wrapped = [];
+  current.song.lines.forEach(function(line){
+    wrapText(ctx, line, w - 110).forEach(function(l){ wrapped.push(l); });
+  });
+  var lineH = 70, blockH = wrapped.length * lineH, areaH = 330;
+  var ly2 = cy + (areaH - blockH) / 2 + 44;
+  wrapped.forEach(function(l){ ctx.fillText(l, cx, ly2); ly2 += lineH; });
+  cy += areaH + 26;
+  dashed(cy); cy += 62;
+
+  ctx.font = '500 31px "IBM Plex Mono", "Noto Sans KR", monospace';
+  ctx.fillStyle = '#5b7fa3'; ctx.textAlign = 'left';
+  ctx.fillText('곡 제목', x + 52, cy);
+  ctx.font = '700 32px "IBM Plex Mono", "Noto Sans KR", monospace';
+  ctx.fillStyle = ink; ctx.textAlign = 'right';
+  ctx.fillText(current.song.title, x + w - 52, cy);
+  cy += 50;
+  ctx.font = '500 31px "IBM Plex Mono", "Noto Sans KR", monospace';
+  ctx.fillStyle = '#5b7fa3'; ctx.textAlign = 'left';
+  ctx.fillText('앨범', x + 52, cy);
+  ctx.font = '700 32px "IBM Plex Mono", "Noto Sans KR", monospace';
+  ctx.fillStyle = ink; ctx.textAlign = 'right';
+  ctx.fillText(current.song.album, x + w - 52, cy);
+  cy += 44;
+
+  /* barcode, seeded by order number so it matches the draw */
+  var seed = parseInt(current.order.slice(1), 10) || 7;
+  function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  ctx.fillStyle = ink;
+  var bx = x + 70, bw = w - 140, bh = 78;
+  while(bx < x + 70 + bw - 8){
+    var barW = 2 + Math.floor(rnd() * 7);
+    if(rnd() > 0.35) ctx.fillRect(bx, cy, barW, bh);
+    bx += barW + 2 + Math.floor(rnd() * 6);
+  }
+  cy += bh + 58;
+
+  ctx.textAlign = 'center'; ctx.fillStyle = ink;
+  ctx.font = '600 31px Fredoka, sans-serif';
+  try{ ctx.letterSpacing = '5px'; }catch(e){}
+  ctx.fillText("WHO'S THERE? BOYNEXTDOOR!", cx, cy);
+  try{ ctx.letterSpacing = '0px'; }catch(e){}
+  cy += 50;
+  ctx.font = '800 29px Nunito, "Noto Sans SC", sans-serif';
+  ctx.fillStyle = '#5b7fa3';
+  ctx.fillText('for ONEDOOR ♥', cx, cy);
+
+  return canvas;
+}
+
+function saveImage(){
+  if(!current || busy) return;
+  var finish = function(){
+    var canvas = drawCanvas();
+    canvas.toBlob(function(blob){
+      if(!blob) return;
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'boynextdoor-lyrics-' + current.order.slice(1) + '.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    }, 'image/png');
+  };
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(finish);
+  else finish();
+}
+saveBtn.addEventListener('click', saveImage);
+</script>
+</body>
+</html>
