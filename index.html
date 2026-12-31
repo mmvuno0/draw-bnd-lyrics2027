@@ -12,8 +12,8 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   :root{
-    --ink:#0d2b52; --blue:#1478d6; --blue-deep:#0b4f9e; --baby:#9fd3ff;
-    --paper:#eef7ff; --bg:#bfe3fc;
+    --ink:#073a5c; --blue:#00a0dc; --blue-deep:#0077b6; --baby:#aee6ff;
+    --paper:#f0faff; --bg:#00a0dc; --royal:#2447b8; --royal-deep:#16297a;
     --display:"Fredoka","Nunito","Noto Sans SC",sans-serif;
     --round:"Nunito","Fredoka","Noto Sans SC",sans-serif;
     --mono:"IBM Plex Mono","Noto Sans KR","Noto Sans SC",monospace;
@@ -22,18 +22,16 @@
   html,body{ margin:0; }
   body{
     background:
-      radial-gradient(ellipse 46% 13% at 16% 6%, rgba(255,255,255,.75), transparent 70%),
-      radial-gradient(ellipse 38% 11% at 84% 14%, rgba(255,255,255,.6), transparent 70%),
-      radial-gradient(ellipse 52% 14% at 78% 96%, rgba(255,255,255,.55), transparent 70%),
-      linear-gradient(180deg,#7cc4f5 0%,#a8dcfb 34%,#d6efff 72%,#eaf6ff 100%);
-    color:var(--ink);
+      radial-gradient(ellipse 72% 32% at 50% -6%, rgba(255,255,255,.30), transparent 70%),
+      linear-gradient(180deg,#00a9e0 0%,#00a0dc 46%,#0092cf 100%);
+    color:#ffffff;
     font-family:var(--round);
     min-height:100dvh;
     padding:30px 18px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     display:flex; flex-direction:column; align-items:center;
   }
   body::before{
-    content:""; position:fixed; inset:0; pointer-events:none; opacity:.32;
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.18;
     background-image:radial-gradient(rgba(255,255,255,.65) 1px, transparent 1.4px);
     background-size:22px 22px;
     mask-image:linear-gradient(to bottom, black, transparent 55%);
@@ -43,22 +41,27 @@
 
   header{ text-align:center; margin-bottom:6px; }
   .bnd-badge{ display:block; margin:0 auto; }
-  .badge-header{ width:74px; height:74px; margin-bottom:16px; }
-  .badge-receipt{ width:52px; height:52px; margin-bottom:10px; }
+  .badge-header{ width:84px; height:84px; margin-bottom:12px; color:#ffffff;
+    filter:drop-shadow(0 7px 14px rgba(0,90,140,.38)); }
+  .badge-receipt{ width:48px; height:48px; margin-bottom:8px; color:var(--blue); }
   h1{
     margin:0; font-family:var(--display); font-weight:600;
     font-size:clamp(44px,12.5vw,64px); line-height:1.04; letter-spacing:.01em;
     text-transform:uppercase;
   }
-  h1 .accent{ color:var(--blue); }
+  h1{ color:#ffffff; }
+  h1 .accent{ color:#ffffff; text-shadow:0 5px 0 rgba(0,110,170,.55); }
   .sub{
     margin-top:14px; font-family:var(--display); font-weight:600;
     letter-spacing:.3em; text-indent:.3em; font-size:15px;
   }
-  .sub::before,.sub::after{ content:"•"; color:var(--blue); margin:0 12px; letter-spacing:0; }
+  .sub{ color:#ffffff; }
+  .sub::before,.sub::after{ content:"•"; color:#bdeaff; margin:0 12px; letter-spacing:0; }
   .hint{
-    text-align:center; font-family:var(--sc); font-weight:700; font-size:13.5px; color:#2c5a86;
-    margin:14px 0 22px;
+    display:inline-block; text-align:center; font-family:var(--sc); font-weight:900; font-size:13.5px;
+    color:var(--blue-deep); background:#ffffff; padding:8px 18px; border-radius:999px;
+    box-shadow:0 5px 0 rgba(0,110,170,.45);
+    margin:16px 0 24px;
   }
 
   /* ---------- receipt feed area ---------- */
@@ -71,10 +74,11 @@
   .receipt{
     width:min(324px,87vw); flex:none;
     background:
-      repeating-linear-gradient(to bottom, transparent 0 27px, rgba(13,43,82,.06) 27px 28px),
-      linear-gradient(180deg,#ffffff,var(--paper) 30%,#d9edff);
+      repeating-linear-gradient(to bottom, transparent 0 27px, rgba(7,58,92,.06) 27px 28px),
+      linear-gradient(180deg,#ffffff,var(--paper) 30%,#dff4ff);
     border-radius:14px 14px 4px 4px;
-    box-shadow:0 -6px 24px rgba(11,79,158,.28), inset 0 0 0 1px rgba(20,120,214,.16);
+    box-shadow:0 -6px 24px rgba(0,90,140,.35), inset 0 0 0 1px rgba(0,160,220,.25);
+    color:var(--ink);
     padding:20px 22px 16px;
     font-family:var(--mono);
     transform:translateY(104%) rotate(-.6deg);
@@ -102,10 +106,10 @@
   }
   .r-meta{
     display:flex; justify-content:space-between; gap:10px;
-    font-size:12.5px; font-weight:500; color:#3d648c;
+    font-size:12.5px; font-weight:500; color:#3d7ca3;
   }
   .r-meta .right{ text-align:right; }
-  .r-dash{ border-top:2px dashed rgba(13,43,82,.35); margin:12px 0; }
+  .r-dash{ border-top:2px dashed rgba(7,58,92,.35); margin:12px 0; }
   .r-lyric{
     min-height:148px; display:flex; flex-direction:column; justify-content:center;
     text-align:center; gap:10px; padding:6px 2px;
@@ -117,7 +121,7 @@
     display:flex; justify-content:space-between; align-items:baseline; gap:12px;
     font-size:13.5px; margin-top:5px;
   }
-  .r-foot .label{ color:#5b7fa3; white-space:nowrap; }
+  .r-foot .label{ color:#5b93b3; white-space:nowrap; }
   .r-foot .title{ font-weight:700; text-align:right; word-break:keep-all; }
   .barcode{
     height:34px; margin:14px 6px 6px;
@@ -133,36 +137,36 @@
     letter-spacing:.14em; text-indent:.14em; margin-top:8px; }
   .r-credit{
     text-align:center; font-family:var(--round); font-weight:800; font-size:12.5px;
-    letter-spacing:.04em; color:#5b7fa3; margin-top:6px;
+    letter-spacing:.04em; color:#5b93b3; margin-top:6px;
   }
   .r-credit .heart{ color:var(--blue); }
 
   /* ---------- printer ---------- */
   .printer{
     position:relative; z-index:2; margin-top:-6px;
-    background:linear-gradient(180deg,#1d5fae,#0d3a73 55%,#144a8a);
+    background:linear-gradient(180deg,#2a4cc0,#1d379c 55%,#2447b8);
     border-radius:30px;
     padding:26px 24px 0;
     overflow:hidden;
-    box-shadow:0 24px 44px rgba(11,79,158,.42), inset 0 1px 0 rgba(255,255,255,.28);
+    box-shadow:0 24px 44px rgba(0,80,130,.45), inset 0 1px 0 rgba(255,255,255,.28);
     color:#fff;
   }
   .slot{
     position:absolute; top:-7px; left:50%; transform:translateX(-50%);
     width:min(340px,90%); height:16px; border-radius:9px;
-    background:#06264d;
-    box-shadow:inset 0 3px 7px rgba(2,24,51,.95), 0 1px 0 rgba(255,255,255,.22);
+    background:#0d1c5c;
+    box-shadow:inset 0 3px 7px rgba(4,10,48,.95), 0 1px 0 rgba(255,255,255,.22);
   }
   .slot::after{
     content:""; position:absolute; inset:5px 14px; border-radius:5px;
-    background:linear-gradient(180deg,#041c3a,#1a4f86);
+    background:linear-gradient(180deg,#081544,#2a4cc0);
   }
   .p-top{
     display:flex; justify-content:space-between; align-items:center; gap:12px;
     margin-top:8px;
   }
   .p-label{ font-family:var(--display); font-weight:600; font-size:20px; letter-spacing:.04em; }
-  .p-label .blue{ color:#9fd3ff; }
+  .p-label .blue{ color:#aee6ff; }
   .status{
     display:flex; align-items:center; gap:7px;
     font-family:var(--round); font-size:11.5px; font-weight:800; letter-spacing:.08em;
@@ -170,59 +174,56 @@
     padding:6px 11px; border-radius:999px; white-space:nowrap;
   }
   .dot{ width:8px; height:8px; border-radius:50%; background:#3ddc74; box-shadow:0 0 8px #3ddc74; }
-  .status.busy .dot{ background:#9fd3ff; box-shadow:0 0 8px #9fd3ff; animation:blink .45s steps(2) infinite; }
+  .status.busy .dot{ background:#aee6ff; box-shadow:0 0 8px #aee6ff; animation:blink .45s steps(2) infinite; }
   @keyframes blink{ 50%{ opacity:.25; } }
   .p-deco{ display:flex; gap:8px; margin:18px 2px 16px; align-items:center; }
   .p-deco i{ display:block; height:8px; border-radius:4px; background:rgba(255,255,255,.3); }
-  .p-deco i:nth-child(1){ width:52px; } .p-deco i:nth-child(2){ width:26px; background:#7cc4ff; }
+  .p-deco i:nth-child(1){ width:52px; } .p-deco i:nth-child(2){ width:26px; background:#7fd4f7; }
   .p-deco i:nth-child(3){ width:14px; }
   .p-deco span{
     margin-left:auto; font-family:var(--round); font-weight:800; font-size:11px;
     color:rgba(255,255,255,.78); letter-spacing:.06em; white-space:nowrap;
   }
 
-  /* six little doors, one per member */
-  .doors{ display:flex; justify-content:center; gap:10px; margin:2px 0 4px; }
-  .door{ text-align:center; }
+  /* six little doors, one per member — simplified flat version, all the same */
+  .doors{ display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:4px 0 2px; }
+  .door{ text-align:center; min-width:0; }
+  .door .frame{ background:#ffffff; border-radius:8px; padding:3px; }
   .door .leaf{
-    width:28px; height:42px; margin:0 auto; position:relative;
-    border:2px solid #ffffff; border-radius:14px 14px 4px 4px;
-    background:linear-gradient(180deg,#d9f0ff,#7cc4ff);
-    box-shadow:0 3px 8px rgba(4,28,58,.35);
+    position:relative; aspect-ratio:5/8; border-radius:5px;
+    background:#3159d6;
   }
   .door .leaf::before{
-    content:""; position:absolute; inset:5px 5px 0;
-    border:1.5px solid rgba(255,255,255,.8); border-bottom:0;
-    border-radius:10px 10px 0 0;
-    background:rgba(255,255,255,.22);
+    content:""; position:absolute; inset:9% 14%;
+    border:1.5px solid rgba(255,255,255,.4); border-radius:4px;
   }
   .door .leaf::after{
-    content:""; position:absolute; right:4.5px; top:57%;
-    width:5px; height:5px; border-radius:50%; background:#0d3a73;
-    box-shadow:inset -1px -1px 0 rgba(255,255,255,.55);
+    content:""; position:absolute; right:20%; top:50%;
+    width:5px; height:5px; border-radius:50%; background:#ffffff;
+    transform:translateY(-50%);
   }
   .door .name{
-    display:block; margin-top:5px; font-family:"Noto Sans KR",sans-serif;
-    font-size:10.5px; font-weight:700; color:#cfeaff; letter-spacing:.05em;
+    display:block; margin-top:6px; font-family:"Noto Sans KR",sans-serif;
+    font-size:11px; font-weight:700; color:#d6f2ff; letter-spacing:.05em;
   }
 
   .slogan{ text-align:center; font-family:var(--display); font-weight:600; font-size:14px;
     letter-spacing:.2em; text-indent:.2em; color:#fff; margin:14px 0 2px; }
-  .slogan .blue{ color:#9fd3ff; }
+  .slogan .blue{ color:#aee6ff; }
   .checker{ height:14px; margin:24px -24px 0;
-    background:repeating-conic-gradient(#ffffff 0% 25%, #1478d6 0% 50%) 0 0/28px 28px;
+    background:repeating-conic-gradient(#ffffff 0% 25%, #00a0dc 0% 50%) 0 0/28px 28px;
     opacity:.92; }
 
   button{ font-family:var(--display); font-weight:600; cursor:pointer; border:0; min-height:44px; }
-  button:focus-visible{ outline:3px solid var(--blue); outline-offset:3px; }
+  button:focus-visible{ outline:3px solid #ffffff; outline-offset:3px; }
   .draw-btn{
     margin-top:16px; width:100%; padding:16px; border-radius:999px;
-    background:var(--blue); color:#fff;
+    background:#ffffff; color:var(--blue-deep);
     font-size:27px; letter-spacing:.24em; text-indent:.24em;
-    box-shadow:0 8px 0 var(--blue-deep), 0 16px 26px rgba(20,120,214,.42);
+    box-shadow:0 8px 0 #101f63, 0 16px 26px rgba(0,160,220,.35);
     transition:transform .08s ease, box-shadow .08s ease, opacity .2s;
   }
-  .draw-btn:active:not(:disabled){ transform:translateY(6px); box-shadow:0 2px 0 var(--blue-deep); }
+  .draw-btn:active:not(:disabled){ transform:translateY(6px); box-shadow:0 2px 0 #101f63; }
   .draw-btn:disabled{ opacity:.55; cursor:wait; }
 
   .actions{ display:none; gap:12px; margin-top:20px; }
@@ -230,46 +231,28 @@
   .actions button{
     flex:1; padding:14px 10px; border-radius:999px; font-size:16.5px; letter-spacing:.08em;
   }
-  .save-btn{ background:var(--ink); color:#fff; box-shadow:0 6px 0 #07203f; }
-  .save-btn:active{ transform:translateY(4px); box-shadow:0 2px 0 #07203f; }
+  .save-btn{ background:#0d2a7a; color:#fff; box-shadow:0 6px 0 #071a4a; }
+  .save-btn:active{ transform:translateY(4px); box-shadow:0 2px 0 #071a4a; }
   .again-btn{
-    background:#fff; color:var(--ink);
-    box-shadow:inset 0 0 0 2.5px var(--ink), 0 6px 0 rgba(13,43,82,.85);
+    background:#fff; color:var(--blue-deep);
+    box-shadow:inset 0 0 0 2.5px var(--blue-deep), 0 6px 0 rgba(0,90,140,.55);
   }
-  .again-btn:active{ transform:translateY(4px); box-shadow:inset 0 0 0 2.5px var(--ink), 0 2px 0 rgba(13,43,82,.85); }
+  .again-btn:active{ transform:translateY(4px); box-shadow:inset 0 0 0 2.5px var(--blue-deep), 0 2px 0 rgba(0,90,140,.55); }
   .actions button:disabled{ opacity:.5; cursor:wait; }
 
   .count{
-    text-align:center; font-family:var(--sc); font-weight:700; font-size:13px; color:#2c5a86;
+    text-align:center; font-family:var(--sc); font-weight:900; font-size:13px; color:#ffffff;
+    text-shadow:0 1px 6px rgba(0,90,140,.5);
     margin:18px 0 6px; min-height:16px;
   }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="badgeBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2b93e8"/>
-      <stop offset="1" stop-color="#0b3f7d"/>
-    </linearGradient>
-    <linearGradient id="badgeLeaf" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#d9f0ff"/>
-      <stop offset="1" stop-color="#7cc4ff"/>
-    </linearGradient>
-  </defs>
+  <!-- debut-album house mark: pointed roof, door slit down the middle -->
   <symbol id="bnd-badge" viewBox="0 0 100 100">
-    <circle cx="50" cy="50" r="50" fill="url(#badgeBg)"/>
-    <circle cx="50" cy="50" r="45.5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
-    <path d="M24 25 L26 30 L31 32 L26 34 L24 39 L22 34 L17 32 L22 30 Z" fill="#dff1ff"/>
-    <path d="M77 34.5 L78.6 38.4 L82.5 40 L78.6 41.6 L77 45.5 L75.4 41.6 L71.5 40 L75.4 38.4 Z" fill="#9fd3ff"/>
-    <circle cx="74" cy="23" r="2" fill="rgba(255,255,255,.85)"/>
-    <circle cx="22" cy="53" r="1.8" fill="rgba(255,255,255,.7)"/>
-    <path d="M33 80 V40 a17 17 0 0 1 34 0 V80 Z" fill="#ffffff"/>
-    <path d="M38.5 80 V43 a11.5 11.5 0 0 1 23 0 V80 Z" fill="url(#badgeLeaf)"/>
-    <path d="M50 49 C45.5 44.8 43.5 42 43.5 39.3 C43.5 37 45.2 35.5 47.2 35.5 C48.4 35.5 49.4 36.1 50 37.1 C50.6 36.1 51.6 35.5 52.8 35.5 C54.8 35.5 56.5 37 56.5 39.3 C56.5 42 54.5 44.8 50 49 Z" fill="#1478d6"/>
-    <circle cx="57" cy="62" r="2.8" fill="#0d3a73"/>
-    <circle cx="56.1" cy="61.1" r="0.9" fill="#ffffff"/>
-    <rect x="28" y="80.5" width="44" height="4.5" rx="2.25" fill="#ffffff"/>
+    <path d="M50 4 L96 46 L83 46 L83 96 L59 96 L59 64 L41 64 L41 96 L17 96 L17 46 L4 46 Z"
+      fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
   </symbol>
 </svg>
 <main>
@@ -313,12 +296,12 @@
     </div>
     <div class="p-deco" aria-hidden="true"><i></i><i></i><i></i><span id="songsLoaded">SONGS LOADED</span></div>
     <div class="doors" role="img" aria-label="성호、리우、재현、태산、이한、운학，六扇小门">
-      <div class="door"><div class="leaf"></div><span class="name">성호</span></div>
-      <div class="door"><div class="leaf"></div><span class="name">리우</span></div>
-      <div class="door"><div class="leaf"></div><span class="name">재현</span></div>
-      <div class="door"><div class="leaf"></div><span class="name">태산</span></div>
-      <div class="door"><div class="leaf"></div><span class="name">이한</span></div>
-      <div class="door"><div class="leaf"></div><span class="name">운학</span></div>
+      <div class="door"><div class="frame"><div class="leaf"></div></div><span class="name">성호</span></div>
+      <div class="door"><div class="frame"><div class="leaf"></div></div><span class="name">리우</span></div>
+      <div class="door"><div class="frame"><div class="leaf"></div></div><span class="name">재현</span></div>
+      <div class="door"><div class="frame"><div class="leaf"></div></div><span class="name">태산</span></div>
+      <div class="door"><div class="frame"><div class="leaf"></div></div><span class="name">이한</span></div>
+      <div class="door"><div class="frame"><div class="leaf"></div></div><span class="name">운학</span></div>
     </div>
     <div class="slogan">KNOCK, KNOCK! <span class="blue">WHO'S THERE?</span></div>
     <button class="draw-btn" id="drawBtn" type="button">DRAW</button>
@@ -538,66 +521,22 @@ function wrapText(ctx, text, maxWidth){
 }
 
 function drawBadge(ctx, cx, top, diameter){
+  /* debut-album house mark, same shape as the page logo */
   var s = diameter / 100;
   ctx.save();
   ctx.translate(cx - 50 * s, top);
   ctx.scale(s, s);
-
-  var bg = ctx.createLinearGradient(0, 0, 100, 100);
-  bg.addColorStop(0, '#2b93e8'); bg.addColorStop(1, '#0b3f7d');
-  ctx.fillStyle = bg;
-  ctx.beginPath(); ctx.arc(50, 50, 50, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(50, 50, 45.5, 0, Math.PI * 2); ctx.stroke();
-
-  function sparkle(x, y, r, color){
-    var w = r * 0.29;
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(x, y - r); ctx.lineTo(x + w, y - w); ctx.lineTo(x + r, y);
-    ctx.lineTo(x + w, y + w); ctx.lineTo(x, y + r); ctx.lineTo(x - w, y + w);
-    ctx.lineTo(x - r, y); ctx.lineTo(x - w, y - w);
-    ctx.closePath(); ctx.fill();
-  }
-  sparkle(24, 32, 7, '#dff1ff');
-  sparkle(77, 40, 5.5, '#9fd3ff');
-  ctx.fillStyle = 'rgba(255,255,255,.85)';
-  ctx.beginPath(); ctx.arc(74, 23, 2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.7)';
-  ctx.beginPath(); ctx.arc(22, 53, 1.8, 0, Math.PI * 2); ctx.fill();
-
-  function arch(halfW, archY){
-    ctx.beginPath();
-    ctx.moveTo(50 - halfW, 80);
-    ctx.lineTo(50 - halfW, archY);
-    ctx.arc(50, archY, halfW, Math.PI, 0);
-    ctx.lineTo(50 + halfW, 80);
-    ctx.closePath();
-  }
-  ctx.fillStyle = '#ffffff';
-  arch(17, 40); ctx.fill();
-  var leaf = ctx.createLinearGradient(0, 31.5, 0, 80);
-  leaf.addColorStop(0, '#d9f0ff'); leaf.addColorStop(1, '#7cc4ff');
-  ctx.fillStyle = leaf;
-  arch(11.5, 43); ctx.fill();
-
-  ctx.fillStyle = '#1478d6';
+  ctx.fillStyle = '#00a0dc';
+  ctx.strokeStyle = '#00a0dc';
+  ctx.lineWidth = 4;
+  ctx.lineJoin = 'round';
+  var pts = [[50,4],[96,46],[83,46],[83,96],[59,96],[59,64],[41,64],[41,96],[17,96],[17,46],[4,46]];
   ctx.beginPath();
-  ctx.moveTo(50, 49);
-  ctx.bezierCurveTo(45.5, 44.8, 43.5, 42, 43.5, 39.3);
-  ctx.bezierCurveTo(43.5, 37, 45.2, 35.5, 47.2, 35.5);
-  ctx.bezierCurveTo(48.4, 35.5, 49.4, 36.1, 50, 37.1);
-  ctx.bezierCurveTo(50.6, 36.1, 51.6, 35.5, 52.8, 35.5);
-  ctx.bezierCurveTo(54.8, 35.5, 56.5, 37, 56.5, 39.3);
-  ctx.bezierCurveTo(56.5, 42, 54.5, 44.8, 50, 49);
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for(var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
   ctx.fill();
-
-  ctx.fillStyle = '#0d3a73';
-  ctx.beginPath(); ctx.arc(57, 62, 2.8, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath(); ctx.arc(56.1, 61.1, 0.9, 0, Math.PI * 2); ctx.fill();
-
-  ctx.beginPath(); ctx.roundRect(28, 80.5, 44, 4.5, 2.25); ctx.fill();
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -606,22 +545,22 @@ function drawCanvas(){
   var canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   var ctx = canvas.getContext('2d');
-  var ink = '#0d2b52', blue = '#1478d6';
+  var ink = '#073a5c', blue = '#00a0dc';
 
   var sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, '#7cc4f5'); sky.addColorStop(.45, '#a8dcfb'); sky.addColorStop(1, '#eaf6ff');
+  sky.addColorStop(0, '#00a9e0'); sky.addColorStop(.45, '#00a0dc'); sky.addColorStop(1, '#35b6e8');
   ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
   var x = 110, w = W - 220, y = 70, h = H - 140;
   ctx.save();
-  ctx.shadowColor = 'rgba(11,79,158,.35)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 16;
-  ctx.fillStyle = '#eef7ff';
+  ctx.shadowColor = 'rgba(0,80,130,.4)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 16;
+  ctx.fillStyle = '#f0faff';
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 30); ctx.fill();
   ctx.restore();
 
   ctx.save();
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 30); ctx.clip();
-  ctx.fillStyle = 'rgba(13,43,82,.05)';
+  ctx.fillStyle = 'rgba(7,58,92,.05)';
   for(var ly = y + 60; ly < y + h; ly += 62) ctx.fillRect(x, ly, w, 2);
   ctx.restore();
 
@@ -637,7 +576,7 @@ function drawCanvas(){
   cy += 56;
 
   ctx.font = '500 29px "IBM Plex Mono", "Noto Sans KR", monospace';
-  ctx.fillStyle = '#3d648c';
+  ctx.fillStyle = '#3d7ca3';
   ctx.textAlign = 'left';  ctx.fillText(current.date, x + 52, cy);
   ctx.textAlign = 'right'; ctx.fillText(current.time, x + w - 52, cy);
   cy += 40;
@@ -645,7 +584,7 @@ function drawCanvas(){
   cy += 34;
 
   function dashed(yy){
-    ctx.strokeStyle = 'rgba(13,43,82,.4)'; ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(7,58,92,.4)'; ctx.lineWidth = 3;
     ctx.setLineDash([10, 9]);
     ctx.beginPath(); ctx.moveTo(x + 52, yy); ctx.lineTo(x + w - 52, yy); ctx.stroke();
     ctx.setLineDash([]);
@@ -666,14 +605,14 @@ function drawCanvas(){
   dashed(cy); cy += 62;
 
   ctx.font = '500 31px "IBM Plex Mono", "Noto Sans KR", monospace';
-  ctx.fillStyle = '#5b7fa3'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#5b93b3'; ctx.textAlign = 'left';
   ctx.fillText('곡 제목', x + 52, cy);
   ctx.font = '700 32px "IBM Plex Mono", "Noto Sans KR", monospace';
   ctx.fillStyle = ink; ctx.textAlign = 'right';
   ctx.fillText(current.song.title, x + w - 52, cy);
   cy += 50;
   ctx.font = '500 31px "IBM Plex Mono", "Noto Sans KR", monospace';
-  ctx.fillStyle = '#5b7fa3'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#5b93b3'; ctx.textAlign = 'left';
   ctx.fillText('앨범', x + 52, cy);
   ctx.font = '700 32px "IBM Plex Mono", "Noto Sans KR", monospace';
   ctx.fillStyle = ink; ctx.textAlign = 'right';
@@ -699,7 +638,7 @@ function drawCanvas(){
   try{ ctx.letterSpacing = '0px'; }catch(e){}
   cy += 50;
   ctx.font = '800 29px Nunito, "Noto Sans SC", sans-serif';
-  ctx.fillStyle = '#5b7fa3';
+  ctx.fillStyle = '#5b93b3';
   ctx.fillText('for ONEDOOR ♥', cx, cy);
 
   return canvas;
